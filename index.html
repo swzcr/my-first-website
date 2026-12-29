@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番薯 炊仔飯專賣店 | 線上點餐系統</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+   
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        amberWood: '#8B4513',
+                        teakDark: '#2C1B10',
+                        terracotta: '#C85A32',
+                        warmRice: '#FDFBF7',
+                        riceCream: '#F5EBE1',
+                        goldWarm: '#D97706',
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-rice: #FDFBF7;
+            --teak-dark: #2C1B10;
+            --terracotta: #C85A32;
+            --gold-accent: #D97706;
+        }
+
+        body {
+            background-color: var(--bg-rice);
+            color: #332219;
+            background-image: radial-gradient(#e5d9cc 0.75px, transparent 0.75px);
+            background-size: 16px 16px;
+        }
+
+        @keyframes steamRise {
+            0% { transform: translateY(0) scaleX(1); opacity: 0; }
+            30% { opacity: 0.6; }
+            70% { opacity: 0.4; }
+            100% { transform: translateY(-24px) scaleX(1.4); opacity: 0; }
+        }
+
+        .steam-effect {
+            position: absolute;
+            width: 8px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 50%;
+            filter: blur(4px);
+            animation: steamRise 2.8s infinite ease-out;
+            pointer-events: none;
+        }
+        .steam-1 { left: 30%; animation-delay: 0s; }
+        .steam-2 { left: 50%; animation-delay: 0.9s; }
+        .steam-3 { left: 70%; animation-delay: 1.7s; }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1e7dc; }
+        ::-webkit-scrollbar-thumb { background: #b5835c; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b4513; }
+
+        .shadow-wood {
+            box-shadow: 0 10px 25px -5px rgba(44, 27, 16, 0.12), 0 8px 10px -6px rgba(44, 27, 16, 0.08);
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col justify-between antialiased selection:bg-terracotta selection:text-white">
+
+    <!-- Announcement Bar -->
+    <div class="bg-teakDark text-riceCream px-4 py-2 text-xs text-center font-medium flex items-center justify-center gap-2 tracking-wide border-b border-amber-900/50">
+        <span class="bg-terracotta text-white px-2 py-0.5 rounded text-[10px] font-bold">公告</span>
+        <span>🔥 歡慶創店30週年！滿 $300 即享折扣碼「CHUI88」折抵 $30！現蒸炊飯，熱騰騰出爐！</span>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-40 bg-warmRice/95 backdrop-blur-md border-b-2 border-amber-900/10 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="scrollToTop()">
+                <div class="relative w-12 h-12 rounded-full bg-gradient-to-tr from-teakDark via-amberWood to-terracotta p-0.5 shadow-md flex items-center justify-center overflow-hidden">
+                    <div class="w-full h-full bg-riceCream rounded-full flex flex-col items-center justify-center relative">
+                        <div class="steam-effect steam-1"></div>
+                        <div class="steam-effect steam-2"></div>
+                        <div class="steam-effect steam-3"></div>
+                        <i class="fa-solid fa-bowl-rice text-terracotta text-xl"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="font-serif font-black text-xl sm:text-2xl text-teakDark tracking-tight flex items-center gap-2">
+                        番薯 <span class="text-xs font-sans font-semibold bg-terracotta/10 text-terracotta px-2 py-0.5 rounded-md border border-terracotta/20">炊仔飯專賣</span>
+                    </h1>
+                    <p class="text-xs text-amber-800 font-medium">傳承三代．古法木桶蒸炊純粹米香</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div class="hidden md:flex bg-amber-900/10 p-1 rounded-xl text-xs font-medium text-teakDark">
+                    <button id="header-type-takeout" onclick="setDiningType('takeout')" class="px-3 py-1.5 rounded-lg bg-white shadow-sm font-bold text-terracotta transition">外帶 Takeout</button>
+                    <button id="header-type-dinein" onclick="setDiningType('dinein')" class="px-3 py-1.5 rounded-lg text-amber-900 hover:text-terracotta transition">內用 Dine-in</button>
+                    <button id="header-type-delivery" onclick="setDiningType('delivery')" class="px-3 py-1.5 rounded-lg text-amber-900 hover:text-terracotta transition">外送 Delivery</button>
+                </div>
+
+                <button onclick="toggleCartDrawer()" class="relative bg-gradient-to-r from-terracotta to-amberWood hover:from-amber-800 hover:to-teakDark text-white px-4 py-2.5 rounded-xl shadow-lg shadow-terracotta/20 flex items-center gap-2.5 transition transform active:scale-95 font-medium text-sm">
+                    <i class="fa-solid fa-basket-shopping text-base"></i>
+                    <span class="hidden sm:inline">購物車</span>
+                    <span id="cart-counter" class="bg-white text-terracotta font-bold text-xs w-5 h-5 rounded-full flex items-center justify-center shadow-inner">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-8">
+        <!-- Hero Banner Card -->
+        <section class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-teakDark via-amberWood to-teakDark text-riceCream p-6 sm:p-10 shadow-wood border border-amber-900/30">
+            <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            <div class="relative z-10 max-w-2xl space-y-3">
+                <span class="inline-flex items-center gap-1.5 bg-goldWarm/20 border border-goldWarm/40 text-goldWarm text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                    <i class="fa-solid fa-fire-burner"></i> 傳統檜木桶現蒸
+                </span>
+                <h2 class="font-serif font-extrabold text-2xl sm:text-4xl text-white tracking-wide leading-tight">
+                    粒粒Q彈．極致炊香<br>
+                    <span class="text-goldWarm">古早味炊仔飯</span> 溫暖您的胃
+                </h2>
+                <p class="text-xs sm:text-sm text-riceCream/80 leading-relaxed">
+                    嚴選西螺一等濁水米，搭配獨家高湯與切碎紅蔥頭，放入檜木蒸桶中以精準火候悶蒸。搭配特製滷肉汁與經典黑白切，每一口都是道地的台灣懷念滋味。
+                </p>
+                <div class="pt-2 flex flex-wrap gap-4 text-xs font-medium text-riceCream/90">
+                    <div class="flex items-center gap-1.5 bg-black/20 px-3 py-1.5 rounded-lg border border-white/10">
+                        <i class="fa-solid fa-clock text-goldWarm"></i> 平均出餐：10-15 分鐘
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-black/20 px-3 py-1.5 rounded-lg border border-white/10">
+                        <i class="fa-solid fa-star text-goldWarm"></i> 顧客好評：4.9 ★ (1,200+)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Sticky Filter Navigation -->
+        <section class="sticky top-20 z-30 bg-warmRice/90 backdrop-blur-md py-3 border-b border-amber-900/10">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="filterCategory('all')" class="cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-teakDark text-white shadow-sm transition">
+                    <i class="fa-solid fa-utensils mr-1.5"></i>全部美食
+                </button>
+                <button onclick="filterCategory('rice')" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-teakDark hover:bg-amber-100/60 border border-amber-900/10 transition">
+                    <i class="fa-solid fa-bowl-rice mr-1.5 text-terracotta"></i>招牌炊仔飯、炊蛋
+                </button>
+                <button onclick="filterCategory('side')" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-teakDark hover:bg-amber-100/60 border border-amber-900/10 transition">
+                    <i class="fa-solid fa-drumstick-bite mr-1.5 text-goldWarm"></i>古早味乾丸子
+                </button>
+                <button onclick="filterCategory('soup')" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-teakDark hover:bg-amber-100/60 border border-amber-900/10 transition">
+                    <i class="fa-solid fa-mug-hot mr-1.5 text-amber-700"></i>熱騰騰靚湯
+                </button>
+                <button onclick="filterCategory('noodle')" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-teakDark hover:bg-amber-100/60 border border-amber-900/10 transition">
+                    <i class="fa-solid fa-bowl-food mr-1.5 text-emerald-600"></i>麵食與肉羹類
+                </button>
+            </div>
+        </section>
+
+        <!-- Menu Item Cards Grid -->
+        <section>
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamic Rendered via JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-teakDark text-riceCream border-t border-amber-900/40 mt-16 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8 text-xs">
+            <div class="space-y-3">
+                <h3 class="font-serif font-bold text-base text-goldWarm flex items-center gap-2">
+                    <i class="fa-solid fa-store"></i> 番薯 炊仔飯專賣店
+                </h3>
+                <p class="text-riceCream/70 leading-relaxed">
+                    傳承傳統檜木桶蒸炊技術，堅持每日現熬大骨高湯與溫體豬肉。為您獻上古早滋味。
+                </p>
+            </div>
+            <div class="space-y-2">
+                <h4 class="font-bold text-white mb-2">營業資訊</h4>
+                <p class="text-riceCream/80"><i class="fa-solid fa-location-dot w-4 text-terracotta"></i> 雲林縣斗六市中正路89號</p>
+                <p class="text-riceCream/80"><i class="fa-solid fa-phone w-4 text-terracotta"></i> (05) 5349-397</p>
+                <p class="text-riceCream/80"><i class="fa-solid fa-clock w-4 text-terracotta"></i> 週一至週五 9:00 - 13:00 (週六日公休)</p>
+            </div>
+            <div class="space-y-2">
+                <h4 class="font-bold text-white mb-2">安心與承諾</h4>
+                <div class="flex flex-wrap gap-2">
+                    <span class="bg-amber-900/60 text-amber-200 px-2.5 py-1 rounded border border-amber-700/50">使用台灣本地溫體豬</span>
+                    <span class="bg-amber-900/60 text-amber-200 px-2.5 py-1 rounded border border-amber-700/50">西螺特等濁水米</span>
+                    <span class="bg-amber-900/60 text-amber-200 px-2.5 py-1 rounded border border-amber-700/50">投保千萬產品責任險</span>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 mt-8 border-t border-amber-900/30 text-center text-riceCream/50 text-[11px]">
+            &copy; 2026 番薯 炊仔飯專賣店. All Rights Reserved. 線上點餐系統
+        </div>
+    </footer>
+
+    <!-- ITEM CUSTOMIZATION MODAL -->
+    <div id="item-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity">
+        <div class="bg-warmRice rounded-3xl max-w-lg w-full border border-amber-900/20 shadow-2xl overflow-hidden transform transition-all">
+            <div class="relative h-44 bg-teakDark overflow-hidden">
+                <img id="modal-img" src="" alt="food" class="w-full h-full object-cover opacity-80">
+                <button onclick="closeItemModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="absolute bottom-3 left-4 right-4 text-white">
+                    <span id="modal-badge" class="bg-terracotta text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider mb-1 inline-block">招牌</span>
+                    <h3 id="modal-title" class="font-serif font-bold text-xl text-white">品項名稱</h3>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[60vh] overflow-y-auto">
+                <p id="modal-desc" class="text-xs text-amber-900/80 leading-relaxed">品項詳細簡介...</p>
+                <div class="font-bold text-lg text-terracotta" id="modal-base-price">NT$ 0</div>
+
+                <div class="space-y-4 pt-2 border-t border-amber-900/10">
+                    <div id="option-rice-group">
+                        <label class="block text-xs font-bold text-teakDark mb-2">米飯口感 / 烹煮偏好</label>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <label class="border border-amber-900/20 p-2.5 rounded-xl cursor-pointer text-center bg-white hover:border-terracotta transition flex items-center justify-center gap-1">
+                                <input type="radio" name="opt-rice" value="標準 (Q彈木香)" checked class="accent-terracotta"> 標準的
+                            </label>
+                            <label class="border border-amber-900/20 p-2.5 rounded-xl cursor-pointer text-center bg-white hover:border-terracotta transition flex items-center justify-center gap-1">
+                                <input type="radio" name="opt-rice" value="較軟 (濕潤)" class="accent-terracotta"> 鬆軟的
+                            </label>
+                            <label class="border border-amber-900/20 p-2.5 rounded-xl cursor-pointer text-center bg-white hover:border-terracotta transition flex items-center justify-center gap-1">
+                                <input type="radio" name="opt-rice" value="少飯 (多醬汁)" class="accent-terracotta"> 少飯的
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-teakDark mb-2">獨家香菇滷汁</label>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <label class="border border-amber-900/20 p-2.5 rounded-xl cursor-pointer text-center bg-white hover:border-terracotta transition flex items-center justify-center gap-1">
+                                <input type="radio" name="opt-sauce" value="正常滷汁" checked class="accent-terracotta"> 一般的醬汁／常規醬料
+                            </label>
+                            <label class="border border-amber-900/20 p-2.5 rounded-xl cursor-pointer text-center bg-white hover:border-terracotta transition flex items-center justify-center gap-1">
+                                <input type="radio" name="opt-sauce" value="多醬汁 (+汁)" class="accent-terracotta"> 多加醬料／額外的醬汁
+                            </label>
+                            <label class="border border-amber-900/20 p-2.5 rounded-xl cursor-pointer text-center bg-white hover:border-terracotta transition flex items-center justify-center gap-1">
+                                <input type="radio" name="opt-sauce" value="醬汁分開" class="accent-terracotta"> 配菜／餐點旁邊附的醬汁
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-teakDark mb-2">特製手炒生辣椒</label>
+                        <div class="grid grid-cols-4 gap-2 text-xs">
+                            <label class="border border-amber-900/20 p-2 rounded-xl cursor-pointer text-center bg-white hover:border-terracotta transition">
+                                <input type="radio" name="opt-spicy" value="不辣" checked class="accent-terracotta"> 不辣
+                            </label>
+                            <label class="border border-amber-900/20 p-2 rounded-xl cursor-pointer text-center bg-white hover:border-terracotta transition">
+                                <input type="radio" name="opt-spicy" value="微辣" class="accent-terracotta"> 微辣
+                            </label>
+                            <label class="border border-amber-900/20 p-2 rounded-xl cursor-pointer text-center bg-white hover:border-terracotta transition">
+                                <input type="radio" name="opt-spicy" value="小辣" class="accent-terracotta"> 小辣
+                            </label>
+                            <label class="border border-amber-900/20 p-2 rounded-xl cursor-pointer text-center bg-white hover:border-terracotta transition">
+                                <input type="radio" name="opt-spicy" value="大辣" class="accent-terracotta"> 大辣
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-teakDark mb-1">備註說明</label>
+                        <input type="text" id="modal-item-note" placeholder="例：不要蔥花、香菜多一點..." class="w-full bg-white border border-amber-900/20 rounded-xl p-2.5 text-xs text-teakDark focus:outline-none focus:border-terracotta">
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-amber-100/40 border-t border-amber-900/10 flex items-center justify-between">
+                <div class="flex items-center space-x-3 bg-white border border-amber-900/20 rounded-xl p-1">
+                    <button onclick="adjustModalQty(-1)" class="w-8 h-8 rounded-lg text-teakDark hover:bg-amber-100 flex items-center justify-center font-bold">-</button>
+                    <span id="modal-qty" class="font-bold text-sm w-6 text-center">1</span>
+                    <button onclick="adjustModalQty(1)" class="w-8 h-8 rounded-lg text-teakDark hover:bg-amber-100 flex items-center justify-center font-bold">+</button>
+                </div>
+
+                <button onclick="confirmAddToCart()" class="flex-1 ml-4 bg-terracotta hover:bg-amber-800 text-white py-3 rounded-xl font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cart-plus"></i> 加入購物車 (<span id="modal-total-price">NT$ 0</span>)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SHOPPING CART SLIDE-OVER DRAWER -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="toggleCartDrawer()" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-warmRice shadow-2xl flex flex-col justify-between z-10 border-l border-amber-900/20">
+            <div class="p-4 bg-teakDark text-riceCream flex items-center justify-between border-b border-amber-900/40">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-basket-shopping text-goldWarm"></i>
+                    <h3 class="font-serif font-bold text-lg">您的點餐清單</h3>
+                </div>
+                <button onclick="toggleCartDrawer()" class="text-riceCream/70 hover:text-white p-2">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div id="cart-items-list" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+
+            <div class="p-5 bg-white border-t border-amber-900/10 space-y-4 shadow-lg">
+                <div class="flex gap-2">
+                    <input type="text" id="promo-input" placeholder="輸入折扣碼 (例: CHUI88)" class="flex-1 bg-warmRice border border-amber-900/20 rounded-xl px-3 py-2 text-xs font-mono uppercase focus:outline-none focus:border-terracotta">
+                    <button onclick="applyPromoCode()" class="bg-teakDark hover:bg-amber-900 text-white px-3 py-2 rounded-xl text-xs font-bold transition">套用</button>
+                </div>
+
+                <div class="space-y-1.5 text-xs text-amber-900/80 pt-2 border-t border-amber-900/10">
+                    <div class="flex justify-between">
+                        <span>小計 Subtotal</span>
+                        <span id="cart-subtotal" class="font-mono font-bold">NT$ 0</span>
+                    </div>
+                    <div id="discount-row" class="flex justify-between text-emerald-600 hidden">
+                        <span>優惠折抵 Discount</span>
+                        <span id="cart-discount" class="font-mono font-bold">-NT$ 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>預估準備時間</span>
+                        <span class="font-bold text-terracotta">約 10-15 分鐘</span>
+                    </div>
+                    <div class="flex justify-between text-base font-bold text-teakDark pt-2 border-t border-amber-900/10">
+                        <span>合計 Total</span>
+                        <span id="cart-total" class="font-mono text-terracotta">NT$ 0</span>
+                    </div>
+                </div>
+
+                <button onclick="openCheckoutModal()" class="w-full bg-gradient-to-r from-terracotta to-amberWood hover:from-amber-800 hover:to-teakDark text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-terracotta/20 transition flex items-center justify-center gap-2">
+                    <span>前往結帳單</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-warmRice rounded-3xl max-w-lg w-full border border-amber-900/20 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="p-4 bg-teakDark text-riceCream flex items-center justify-between">
+                <h3 class="font-serif font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-receipt text-goldWarm"></i> 確認訂單與支付
+                </h3>
+                <button onclick="closeCheckoutModal()" class="text-riceCream/70 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4 flex-1 text-xs">
+                <div>
+                    <label class="block font-bold text-teakDark mb-2">取餐方式 Dining Method</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="setCheckoutDining('takeout')" id="ck-type-takeout" class="p-2.5 rounded-xl border border-terracotta bg-terracotta/10 text-terracotta font-bold text-center">外帶 Takeout</button>
+                        <button type="button" onclick="setCheckoutDining('dinein')" id="ck-type-dinein" class="p-2.5 rounded-xl border border-amber-900/20 bg-white text-teakDark font-bold text-center">內用 Dine-in</button>
+                        <button type="button" onclick="setCheckoutDining('delivery')" id="ck-type-delivery" class="p-2.5 rounded-xl border border-amber-900/20 bg-white text-teakDark font-bold text-center">外送 Delivery</button>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-2">
+                    <div>
+                        <label class="block text-slate-700 font-bold mb-1">訂購人姓名 Name</label>
+                        <input type="text" id="cust-name" placeholder="請輸入姓名..." value="王小明" class="w-full bg-white border border-amber-900/20 rounded-xl p-2.5 focus:outline-none focus:border-terracotta">
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-bold mb-1">連絡電話 Phone</label>
+                        <input type="tel" id="cust-phone" placeholder="例：0912345678" value="0988123456" class="w-full bg-white border border-amber-900/20 rounded-xl p-2.5 focus:outline-none focus:border-terracotta">
+                    </div>
+                    <div id="table-num-field" class="hidden">
+                        <label class="block text-slate-700 font-bold mb-1">桌號 Table Number</label>
+                        <input type="text" id="cust-table" placeholder="例：A3 桌" class="w-full bg-white border border-amber-900/20 rounded-xl p-2.5 focus:outline-none focus:border-terracotta">
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <label class="block font-bold text-teakDark mb-2">付款方式 Payment</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center p-3 rounded-xl border border-amber-900/20 bg-white cursor-pointer hover:border-terracotta">
+                            <input type="radio" name="pay-method" value="LINE Pay" checked class="accent-terracotta">
+                            <span class="ml-2 font-bold text-emerald-600 flex items-center gap-1.5"><i class="fa-solid fa-mobile-screen"></i> LINE Pay 快速支付</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-amber-900/20 bg-white cursor-pointer hover:border-terracotta">
+                            <input type="radio" name="pay-method" value="信用卡" class="accent-terracotta">
+                            <span class="ml-2 font-bold text-blue-600 flex items-center gap-1.5"><i class="fa-solid fa-credit-card"></i> 信用卡 / 簽帳卡</span>
+                        </label>
+                        <label class="flex items-center p-3 rounded-xl border border-amber-900/20 bg-white cursor-pointer hover:border-terracotta">
+                            <input type="radio" name="pay-method" value="現場現金付款" class="accent-terracotta">
+                            <span class="ml-2 font-bold text-amber-800 flex items-center gap-1.5"><i class="fa-solid fa-money-bill-wave"></i> 現場取餐現金付款</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-amber-900/10">
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="checkbox" id="eco-tableware" checked class="rounded border-amber-900/30 text-terracotta focus:ring-0">
+                        <span class="text-amber-900 font-medium">響應環保：不需要一次性餐具 (筷子/湯匙)</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="p-4 bg-amber-100/40 border-t border-amber-900/10 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] text-amber-900/70 block">應付總額</span>
+                    <span id="checkout-total-price" class="font-mono font-bold text-lg text-terracotta">NT$ 0</span>
+                </div>
+                <button onclick="submitOrder()" class="bg-terracotta hover:bg-amber-800 text-white px-6 py-3 rounded-xl font-bold text-xs shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check"></i> 確認送出訂單
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUCCESS CONFIRMATION MODAL -->
+    <div id="success-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+        <div class="bg-warmRice rounded-3xl max-w-sm w-full border border-amber-900/20 shadow-2xl p-6 text-center space-y-4">
+            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-inner">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 class="font-serif font-bold text-xl text-teakDark">訂單已成功送出！</h3>
+            <p class="text-xs text-amber-900/80 leading-relaxed">
+                感謝您的訂購！師傅正為您準備熱騰騰的古早味炊仔飯。
+            </p>
+            <div class="bg-white p-3 rounded-xl border border-amber-900/10 text-xs font-mono text-left space-y-1">
+                <div>訂單編號：<span id="res-order-id" class="font-bold text-terracotta">#CHUI-88392</span></div>
+                <div>取餐狀態：<span class="font-bold text-emerald-600">製作中 (約15分鐘)</span></div>
+            </div>
+            <button onclick="resetApp()" class="w-full bg-teakDark hover:bg-amber-900 text-white py-3 rounded-xl font-bold text-xs shadow-md transition">
+                回到菜單主頁
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. DATA SOURCE (MENU ITEMS) ---
+        // 優先讀取 _2.jpg 檔案，若找不到會自動嘗試 .JPG / .png / 無 _2 的原始檔名
+        const menuItems = [
+            {
+                id: 1,
+                name: "招牌炊仔飯",
+                category: "rice",
+                price: 25,
+                badge: "店家推薦",
+                imgBase: "炊仔飯_2",
+                desc: "嚴選西螺一等米，檜木蒸桶炊煮，搭配溫體豬肉燥、蛋絲與青豆，淋上獨家古早味滷汁。"
+            },
+            {
+                id: 2,
+                name: "招牌炊蛋",
+                category: "rice",
+                price: 25,
+                badge: "每日限量",
+                imgBase: "炊蛋_2",
+                desc: "滑嫩綿密的手工蒸蛋，鋪上滿滿香氣四溢的溫體豬肉燥，入口即化超下飯。"
+            },
+            {
+                id: 3,
+                name: "古早味乾丸子",
+                category: "side",
+                price: 10,
+                badge: "熱銷手路菜",
+                imgBase: "乾丸子_2",
+                desc: "手作Q彈豬肉丸子，淋上特調蒜蓉醬油膏與油蔥酥，道地斗六經典吃法。"
+            },
+            {
+                id: 4,
+                name: "豆腐湯",
+                category: "soup",
+                price: 15,
+                badge: "大骨高湯",
+                imgBase: "豆腐湯_2",
+                desc: "軟嫩入味的板豆腐搭配清甜大骨熬製高湯，灑點胡椒提味，清爽暖胃。"
+            },
+            {
+                id: 5,
+                name: "古早味肉羹麵",
+                category: "noodle",
+                price: 40,
+                badge: "人氣必點",
+                imgBase: "肉羹麵_2",
+                desc: "紮實鮮甜的手工赤肉羹條，搭配筍絲、蛋花勾芡湯頭與Q彈油麵，滑順濃郁。"
+            },
+            {
+                id: 6,
+                name: "古早味擔仔麵",
+                category: "noodle",
+                price: 30,
+                badge: "傳統滋味",
+                imgBase: "擔仔麵",
+                desc: "精選油麵搭配清脆豆芽菜，淋上濃郁肉燥、蒜泥與烏醋，簡單卻令人回味無窮。"
+            }
+        ];
+
+        // 自動嘗試不同副檔名與原始檔名，確保圖片順利顯示
+        function handleImageFallback(imgEl, baseName) {
+            const cleanName = baseName.replace(/_2$/, '');
+            const candidates = [
+                baseName + '.JPG',
+                baseName + '.png',
+                baseName + '.jpeg',
+                cleanName + '.jpg',
+                cleanName + '.JPG',
+                cleanName + '.png'
+            ];
+            let step = parseInt(imgEl.dataset.step || '0', 10);
+            if (step < candidates.length) {
+                imgEl.dataset.step = step + 1;
+                imgEl.src = encodeURI(candidates[step]);
+            } else {
+                imgEl.onerror = null;
+                console.warn(`找不到圖片檔案：${baseName}（請確認檔名與 HTML 檔在同一資料夾）`);
+            }
+        }
+
+        // --- 2. STATE MANAGEMENT ---
+        let currentCart = [];
+        let activeCategory = 'all';
+        let currentSelectedDining = 'takeout';
+        let currentModalItem = null;
+        let modalQty = 1;
+        let appliedDiscount = 0;
+
+        // --- 3. INITIALIZATION & RENDERING ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMenuGrid();
+        });
+
+        function renderMenuGrid() {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = '';
+
+            const filtered = activeCategory === 'all'
+                ? menuItems
+                : menuItems.filter(item => item.category === activeCategory);
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl border border-amber-900/10 shadow-sm hover:shadow-wood transition-all duration-300 overflow-hidden flex flex-col justify-between group";
+                const initialSrc = encodeURI(item.imgBase + '.jpg');
+               
+                card.innerHTML = `
+                    <div class="relative h-48 overflow-hidden bg-amber-100">
+                        <img src="${initialSrc}" alt="${item.name}" onerror="handleImageFallback(this, '${item.imgBase}')" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 bg-terracotta text-white text-[10px] font-bold px-2.5 py-1 rounded-md shadow-md uppercase tracking-wider">
+                            ${item.badge}
+                        </span>
+                        ${item.category === 'rice' ? `
+                            <div class="steam-effect steam-1"></div>
+                            <div class="steam-effect steam-2"></div>
+                        ` : ''}
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+                        <div>
+                            <h3 class="font-serif font-bold text-lg text-teakDark group-hover:text-terracotta transition">${item.name}</h3>
+                            <p class="text-xs text-amber-900/70 mt-1 line-clamp-2 leading-relaxed">${item.desc}</p>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-amber-900/10">
+                            <span class="font-mono font-bold text-lg text-terracotta">NT$ ${item.price}</span>
+                            <button onclick="openItemModal(${item.id})" class="bg-amber-100/80 hover:bg-terracotta hover:text-white text-teakDark px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-plus text-xs"></i> 選擇客製化
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- 4. CATEGORY FILTER & DINING TYPE ---
+        function filterCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = "cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-teakDark hover:bg-amber-100/60 border border-amber-900/10 transition";
+            });
+            event.currentTarget.className = "cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-teakDark text-white shadow-sm transition";
+            renderMenuGrid();
+        }
+
+        function setDiningType(type) {
+            currentSelectedDining = type;
+            ['takeout', 'dinein', 'delivery'].forEach(t => {
+                const btn = document.getElementById(`header-type-${t}`);
+                if (t === type) {
+                    btn.className = "px-3 py-1.5 rounded-lg bg-white shadow-sm font-bold text-terracotta transition";
+                } else {
+                    btn.className = "px-3 py-1.5 rounded-lg text-amber-900 hover:text-terracotta transition";
+                }
+            });
+        }
+
+        // --- 5. ITEM CUSTOMIZATION MODAL LOGIC ---
+        function openItemModal(id) {
+            currentModalItem = menuItems.find(i => i.id === id);
+            modalQty = 1;
+
+            const modalImg = document.getElementById('modal-img');
+            modalImg.dataset.step = '0';
+            modalImg.onerror = function() { handleImageFallback(this, currentModalItem.imgBase); };
+            modalImg.src = encodeURI(currentModalItem.imgBase + '.jpg');
+
+            document.getElementById('modal-title').textContent = currentModalItem.name;
+            document.getElementById('modal-badge').textContent = currentModalItem.badge;
+            document.getElementById('modal-desc').textContent = currentModalItem.desc;
+            document.getElementById('modal-base-price').textContent = `NT$ ${currentModalItem.price}`;
+            document.getElementById('modal-qty').textContent = modalQty;
+            document.getElementById('modal-item-note').value = '';
+
+            const riceOptGroup = document.getElementById('option-rice-group');
+            riceOptGroup.style.display = (currentModalItem.category === 'rice' && currentModalItem.id === 1) ? 'block' : 'none';
+
+            updateModalTotalPrice();
+            document.getElementById('item-modal').classList.remove('hidden');
+        }
+
+        function closeItemModal() {
+            document.getElementById('item-modal').classList.add('hidden');
+        }
+
+        function adjustModalQty(delta) {
+            modalQty = Math.max(1, modalQty + delta);
+            document.getElementById('modal-qty').textContent = modalQty;
+            updateModalTotalPrice();
+        }
+
+        function updateModalTotalPrice() {
+            if (!currentModalItem) return;
+            const total = currentModalItem.price * modalQty;
+            document.getElementById('modal-total-price').textContent = `NT$ ${total}`;
+        }
+
+        function confirmAddToCart() {
+            const riceOpt = document.querySelector('input[name="opt-rice"]:checked')?.value || '標準';
+            const sauceOpt = document.querySelector('input[name="opt-sauce"]:checked')?.value || '正常滷汁';
+            const spicyOpt = document.querySelector('input[name="opt-spicy"]:checked')?.value || '不辣';
+            const note = document.getElementById('modal-item-note').value.trim();
+
+            const cartItem = {
+                cartId: Date.now(),
+                id: currentModalItem.id,
+                name: currentModalItem.name,
+                price: currentModalItem.price,
+                qty: modalQty,
+                riceOpt: (currentModalItem.category === 'rice' && currentModalItem.id === 1) ? riceOpt : null,
+                sauceOpt: sauceOpt,
+                spicyOpt: spicyOpt,
+                note: note
+            };
+
+            currentCart.push(cartItem);
+            updateCartUI();
+            closeItemModal();
+            toggleCartDrawer(true);
+        }
+
+        // --- 6. CART MANAGEMENT & DRAWER ---
+        function toggleCartDrawer(forceOpen = false) {
+            const drawer = document.getElementById('cart-drawer');
+            if (forceOpen) {
+                drawer.classList.remove('hidden');
+            } else {
+                drawer.classList.toggle('hidden');
+            }
+        }
+
+        function updateCartUI() {
+            const counter = document.getElementById('cart-counter');
+            const totalItemsCount = currentCart.reduce((sum, item) => sum + item.qty, 0);
+            counter.textContent = totalItemsCount;
+
+            const list = document.getElementById('cart-items-list');
+            list.innerHTML = '';
+
+            if (currentCart.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-12 space-y-3">
+                        <i class="fa-solid fa-basket-shopping text-4xl text-amber-900/20"></i>
+                        <p class="text-xs text-amber-900/60 font-medium">購物車內目前沒有餐點喔！</p>
+                    </div>
+                `;
+            } else {
+                currentCart.forEach(item => {
+                    const itemEl = document.createElement('div');
+                    itemEl.className = "bg-white p-3.5 rounded-xl border border-amber-900/10 shadow-sm flex flex-col justify-between space-y-2";
+                   
+                    let optsText = [];
+                    if (item.riceOpt) optsText.push(item.riceOpt);
+                    if (item.sauceOpt) optsText.push(item.sauceOpt);
+                    if (item.spicyOpt !== '不辣') optsText.push(item.spicyOpt);
+                    if (item.note) optsText.push(`備註: ${item.note}`);
+
+                    itemEl.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-bold text-xs text-teakDark">${item.name}</h4>
+                                ${optsText.length > 0 ? `<p class="text-[10px] text-amber-800/70 mt-0.5">${optsText.join(' | ')}</p>` : ''}
+                            </div>
+                            <button onclick="removeCartItem(${item.cartId})" class="text-slate-400 hover:text-terracotta text-xs p-1">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                        <div class="flex justify-between items-center pt-1 border-t border-amber-900/5">
+                            <div class="flex items-center space-x-2 bg-warmRice border border-amber-900/10 rounded-lg p-0.5">
+                                <button onclick="changeCartQty(${item.cartId}, -1)" class="w-5 h-5 text-xs font-bold text-teakDark hover:bg-amber-100 rounded">-</button>
+                                <span class="text-xs font-bold w-4 text-center font-mono">${item.qty}</span>
+                                <button onclick="changeCartQty(${item.cartId}, 1)" class="w-5 h-5 text-xs font-bold text-teakDark hover:bg-amber-100 rounded">+</button>
+                            </div>
+                            <span class="font-mono font-bold text-xs text-terracotta">NT$ ${item.price * item.qty}</span>
+                        </div>
+                    `;
+                    list.appendChild(itemEl);
+                });
+            }
+
+            calculateTotals();
+        }
+
+        function changeCartQty(cartId, delta) {
+            const idx = currentCart.findIndex(i => i.cartId === cartId);
+            if (idx !== -1) {
+                currentCart[idx].qty += delta;
+                if (currentCart[idx].qty <= 0) {
+                    currentCart.splice(idx, 1);
+                }
+            }
+            updateCartUI();
+        }
+
+        function removeCartItem(cartId) {
+            currentCart = currentCart.filter(i => i.cartId !== cartId);
+            updateCartUI();
+        }
+
+        function applyPromoCode() {
+            const input = document.getElementById('promo-input').value.trim().toUpperCase();
+            if (input === 'CHUI88') {
+                const subtotal = currentCart.reduce((sum, item) => sum + item.price * item.qty, 0);
+                if (subtotal >= 300) {
+                    appliedDiscount = 30;
+                    document.getElementById('discount-row').classList.remove('hidden');
+                    alert('🎉 成功套用折扣碼！折抵 NT$ 30');
+                } else {
+                    alert('⚠️ 此折扣碼需滿 NT$ 300 方可使用！');
+                }
+            } else {
+                alert('❌ 無效的折扣碼，請重試 (提示: CHUI88)');
+            }
+            calculateTotals();
+        }
+
+        function calculateTotals() {
+            const subtotal = currentCart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const total = Math.max(0, subtotal - appliedDiscount);
+
+            document.getElementById('cart-subtotal').textContent = `NT$ ${subtotal}`;
+            document.getElementById('cart-discount').textContent = `-NT$ ${appliedDiscount}`;
+            document.getElementById('cart-total').textContent = `NT$ ${total}`;
+            document.getElementById('checkout-total-price').textContent = `NT$ ${total}`;
+        }
+
+        // --- 7. CHECKOUT & ORDER SUBMISSION ---
+        function openCheckoutModal() {
+            if (currentCart.length === 0) {
+                alert('購物車還是空的，請先挑選美食吧！');
+                return;
+            }
+            toggleCartDrawer(false);
+            setCheckoutDining(currentSelectedDining);
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        function setCheckoutDining(type) {
+            ['takeout', 'dinein', 'delivery'].forEach(t => {
+                const btn = document.getElementById(`ck-type-${t}`);
+                if (t === type) {
+                    btn.className = "p-2.5 rounded-xl border border-terracotta bg-terracotta/10 text-terracotta font-bold text-center";
+                } else {
+                    btn.className = "p-2.5 rounded-xl border border-amber-900/20 bg-white text-teakDark font-bold text-center";
+                }
+            });
+
+            const tableField = document.getElementById('table-num-field');
+            tableField.style.display = (type === 'dinein') ? 'block' : 'none';
+        }
+
+        function submitOrder() {
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+
+            if (!name || !phone) {
+                alert('請填寫訂購人姓名與聯絡電話！');
+                return;
+            }
+
+            closeCheckoutModal();
+            document.getElementById('res-order-id').textContent = `#CHUI-${Math.floor(10000 + Math.random() * 90000)}`;
+            document.getElementById('success-modal').classList.remove('hidden');
+        }
+
+        function resetApp() {
+            currentCart = [];
+            appliedDiscount = 0;
+            document.getElementById('discount-row').classList.add('hidden');
+            document.getElementById('promo-input').value = '';
+            updateCartUI();
+            document.getElementById('success-modal').classList.add('hidden');
+            scrollToTop();
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
